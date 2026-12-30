@@ -28,6 +28,8 @@ export interface Service {
   name: string
   price: string
   cadence: string
+  /** Short pitch for the homepage service cards. */
+  summary: string
   best: string
   includes: string[]
   featured?: boolean
@@ -42,6 +44,8 @@ export const SERVICES: Service[] = [
     name: 'The Consultation',
     price: '$97',
     cadence: 'One 45-minute virtual call',
+    summary:
+      'A 45-minute virtual deep-dive into your skin, with a personalized routine and coaching packet to take with you.',
     best: 'Best for a single expert read on your skin, right now.',
     includes: [
       '45-minute virtual consultation',
@@ -57,6 +61,8 @@ export const SERVICES: Service[] = [
     name: 'The Transformation Journey',
     price: '$297',
     cadence: '12 weeks of guided coaching',
+    summary:
+      '12 weeks of guided coaching — foundation call, three check-ins, and a graduation review that leaves you fluent in your own skin.',
     best: 'Best for lasting change — most skin concerns need consistency, not a single fix.',
     includes: [
       'Foundation call (Week 1)',
@@ -74,6 +80,8 @@ export const SERVICES: Service[] = [
     name: 'Membership',
     price: '$47/mo',
     cadence: 'Ongoing, for Journey graduates',
+    summary:
+      'For Journey graduates. Monthly check-ins and seasonal routine adjustments, so progress never slides backward.',
     best: 'Best for keeping progress on track after the Journey ends.',
     includes: ['Monthly check-in', 'Routine adjustments as your skin changes', 'Seasonal updates'],
     preBooking: false,

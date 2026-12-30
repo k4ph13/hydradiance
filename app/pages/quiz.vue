@@ -24,7 +24,6 @@ interface QuizQuestion {
 }
 
 interface Profile {
-  name: string
   guide: string
   timeline: string
   desc: string
@@ -39,7 +38,6 @@ interface Profile {
    ============================================================ */
 const PROFILES: Record<string, Profile> = {
   dry: {
-    name: 'Dry & Dehydrated',
     guide: 'Your Barrier Repair Guide',
     timeline: 'Typical Timeline: 8–12 Weeks',
     desc: 'Your skin is struggling to hold onto moisture — leaving it tight, dull, and prone to a compromised barrier. The good news: this is one of the most responsive skin types to treat. With the right barrier-repair routine, real visible change comes quickly.',
@@ -53,7 +51,6 @@ const PROFILES: Record<string, Profile> = {
       "Your biggest mistake is likely <strong>over-cleansing and skipping moisture layers.</strong> Stripping your skin to feel 'clean' breaks the barrier further. Gentle is powerful here.",
   },
   oily: {
-    name: 'Oily & Congested',
     guide: 'Your Oil Control Guide',
     timeline: 'Typical Timeline: 10–14 Weeks',
     desc: "You produce more sebum than your skin needs — leading to shine, enlarged pores, and frequent congestion. With consistent oil regulation and smart hydration, your skin can become balanced and clear, not just 'less oily.'",
@@ -67,7 +64,6 @@ const PROFILES: Record<string, Profile> = {
       'Your biggest mistake is likely <strong>stripping your skin and skipping hydration.</strong> Oily skin overproduces oil when it\'s dehydrated — the fix is balance, not aggression.',
   },
   sensitive: {
-    name: 'Sensitive',
     guide: 'Your Calm & Comfort Guide',
     timeline: 'Typical Timeline: 8–12 Weeks',
     desc: 'Your skin reacts easily — to products, weather, and stress. With a gentle, barrier-first approach, your skin can become calm, comfortable, and far more resilient over time.',
@@ -81,7 +77,6 @@ const PROFILES: Record<string, Profile> = {
       'Your biggest mistake is likely <strong>introducing too many products too fast.</strong> Sensitive skin needs a minimal, barrier-supporting routine and one new product at a time — patience is your most powerful ingredient.',
   },
   acne: {
-    name: 'Acne-Prone',
     guide: 'Your Clarity Guide',
     timeline: 'Typical Timeline: 12–16 Weeks',
     desc: 'Your skin is prone to breakouts — whether comedonal, inflammatory, or hormonal. With consistent, targeted care that respects your barrier, clearer and calmer skin is absolutely achievable.',
@@ -95,7 +90,6 @@ const PROFILES: Record<string, Profile> = {
       'Your biggest mistake is likely <strong>over-treating with too many harsh actives at once.</strong> Acne-prone skin clears fastest with consistency and barrier support — not a war of drying products.',
   },
   pigment: {
-    name: 'Hyperpigmentation',
     guide: 'Your Brightening Guide',
     timeline: 'Typical Timeline: 20–24 Weeks',
     desc: 'Dark spots, melasma, or post-inflammatory marks leave your tone uneven. With brightening actives, consistent exfoliation, and dedicated SPF, significant fading is genuinely achievable.',
@@ -109,7 +103,6 @@ const PROFILES: Record<string, Profile> = {
       "Your biggest mistake is likely <strong>inconsistent SPF.</strong> Without daily sun protection, brightening actives can't win — UV exposure undoes progress faster than any serum can fix it.",
   },
   aging: {
-    name: 'Fine Lines & Firmness',
     guide: 'Your Renewal Guide',
     timeline: 'Typical Timeline: 16–24 Weeks',
     desc: "Your skin is showing signs of shifting — fine lines, loss of firmness, or dullness that wasn't there before. With a renewal-focused routine built on proven actives, your skin can look firmer, smoother, and more radiant.",
@@ -123,7 +116,6 @@ const PROFILES: Record<string, Profile> = {
       'Your biggest mistake is likely <strong>expecting fast results from the wrong products.</strong> This skin rewards consistency with retinoids, peptides, and SPF — measured in months, not days.',
   },
   rosacea: {
-    name: 'Rosacea & Reactive',
     guide: 'Your Redness Guide',
     timeline: 'Typical Timeline: 12–16 Weeks',
     desc: 'Your skin flushes, reddens, and reacts — often with visible vessels or persistent warmth. With a calming, anti-inflammatory approach, your skin can become noticeably more even and comfortable.',
@@ -309,7 +301,8 @@ const qIndex = ref(0)
 const answers = reactive<Record<string, number | number[] | undefined>>({})
 const resultKey = ref<string | null>(null)
 
-const currentQuestion = computed(() => QUESTIONS[qIndex.value])
+// qIndex only moves within 0..QUESTIONS.length - 1 (see nextQ/prevQ).
+const currentQuestion = computed(() => QUESTIONS[qIndex.value]!)
 const progressPct = computed(() => (qIndex.value / QUESTIONS.length) * 100)
 const canNext = computed(() => {
   const q = currentQuestion.value
@@ -318,6 +311,8 @@ const canNext = computed(() => {
 })
 const profile = computed(() => (resultKey.value ? PROFILES[resultKey.value] : null))
 const recommended = computed(() => (resultKey.value ? SKIN_PROFILES[resultKey.value] : null))
+// Display name comes from SKIN_PROFILES so it matches /services, /shop and /book.
+const profileLabel = computed(() => recommended.value?.label ?? '')
 const servicesHref = computed(() =>
   resultKey.value ? `/services?profile=${resultKey.value}#${recommended.value?.suggestedService}` : '/services',
 )
@@ -370,7 +365,7 @@ function computeResult() {
     idxs.forEach((i) => {
       const map = q.options[i]?.map ?? {}
       Object.entries(map).forEach(([prof, pts]) => {
-        scores[prof] += pts
+        scores[prof] = (scores[prof] ?? 0) + pts
       })
     })
   })
@@ -516,7 +511,7 @@ async function submitEmail() {
     <div v-else-if="stage === 'result' && profile" class="card">
       <div class="result-hero">
         <div class="result-eyebrow">Your Skin Profile</div>
-        <div class="result-name">{{ profile.name }}</div>
+        <div class="result-name">{{ profileLabel }}</div>
         <div class="result-guide">{{ profile.guide }}</div>
         <div class="result-timeline">{{ profile.timeline }}</div>
       </div>
@@ -535,12 +530,14 @@ async function submitEmail() {
 
       <div class="result-section">
         <h3>Your Skin's Biggest Mistake</h3>
+        <!-- insight is hard-coded in PROFILES above (never user input) and uses <strong> for emphasis -->
+        <!-- eslint-disable-next-line vue/no-v-html -->
         <div class="insight"><p v-html="profile.insight" /></div>
       </div>
 
       <div v-if="bookingService" class="coach-cta booking-continue">
         <h3>Ready to book {{ bookingService.name }}?</h3>
-        <p>Your {{ profile.name }} result is saved — next you can send it to Nicole ahead of your session.</p>
+        <p>Your {{ profileLabel }} result is saved — next you can send it to Nicole ahead of your session.</p>
         <div class="coach-actions">
           <NuxtLink :to="bookHref('confirmed')" class="btn btn-primary">Continue to Booking →</NuxtLink>
         </div>
@@ -550,7 +547,7 @@ async function submitEmail() {
            sign-up is hidden here rather than asking for them twice. -->
       <div v-if="!bookingService" class="capture">
         <template v-if="!submitted">
-          <h3>Get Your Full {{ profile.name }} Guide</h3>
+          <h3>Get Your Full {{ profileLabel }} Guide</h3>
           <p>
             Your complete profile guide — routines, ingredient lists, your transformation
             timeline, and more — delivered free to your inbox.
@@ -575,15 +572,15 @@ async function submitEmail() {
           <div class="check">✓</div>
           <h3>Your guide is on its way{{ fname ? ', ' + fname : '' }}!</h3>
           <p>
-            Check your inbox in the next few minutes for your full {{ profile.name }} guide. While
+            Check your inbox in the next few minutes for your full {{ profileLabel }} guide. While
             you wait — your personalized routine is just one consultation away.
           </p>
         </div>
       </div>
 
       <div v-if="!bookingService" class="coach-cta">
-        <h3>Recommended for {{ profile.name }}</h3>
-        <p>Here's where to go next — both pick up with your {{ profile.name }} result already in hand.</p>
+        <h3>Recommended for {{ profileLabel }}</h3>
+        <p>Here's where to go next — both pick up with your {{ profileLabel }} result already in hand.</p>
         <div class="coach-actions">
           <NuxtLink :to="servicesHref" class="btn btn-primary">Book Skin Coaching →</NuxtLink>
           <NuxtLink :to="shopHref" class="btn btn-ghost">Shop Recommended Products →</NuxtLink>

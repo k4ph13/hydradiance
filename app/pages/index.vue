@@ -3,27 +3,7 @@ useHead({
   title: 'Skin Fluent by Nicole — Become Fluent in Your Skin',
 })
 
-const services = [
-  {
-    slug: 'consultation',
-    name: 'The Consultation',
-    price: 'Starting at $97',
-    desc: 'A 45-minute virtual deep-dive into your skin, with a personalized routine and coaching packet to take with you.',
-  },
-  {
-    slug: 'transformation-journey',
-    name: 'The Transformation Journey',
-    price: 'Starting at $297',
-    desc: '12 weeks of guided coaching — foundation call, three check-ins, and a graduation review that leaves you fluent in your own skin.',
-    featured: true,
-  },
-  {
-    slug: 'membership',
-    name: 'Membership',
-    price: 'Starting at $47/mo',
-    desc: 'For Journey graduates. Monthly check-ins and seasonal routine adjustments, so progress never slides backward.',
-  },
-]
+// Service data lives in app/utils/services.ts.
 </script>
 
 <template>
@@ -82,16 +62,16 @@ const services = [
         <h2>Three ways to start</h2>
         <div class="services-grid">
           <NuxtLink
-            v-for="service in services"
-            :key="service.name"
+            v-for="service in SERVICES"
+            :key="service.slug"
             :to="`/services#${service.slug}`"
             class="service-card"
             :class="{ featured: service.featured }"
           >
             <span v-if="service.featured" class="badge">Best for Lasting Results</span>
             <h3>{{ service.name }}</h3>
-            <p class="price">{{ service.price }}</p>
-            <p>{{ service.desc }}</p>
+            <p class="price">Starting at {{ service.price }}</p>
+            <p>{{ service.summary }}</p>
             <span class="card-cta">Learn more <span class="arrow">→</span></span>
           </NuxtLink>
         </div>
